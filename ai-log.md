@@ -1,32 +1,21 @@
-# AI Exercise Log – E1
+# AI Exercise Log – Antikvariaatti Vanha Sivu
 
 **Project:** Antikvariaatti Vanha Sivu  
 **Student:** Puja Manandhar  
-**Assignment:** E1 – Four-page website
+**Course:** Web Development (E1–E4)
 
-## Exercise 1 – Understanding the Client Brief
+## E1 – Understanding the Client Brief & Website Proposal
 
-**Tool used:** ChatGPT
+* **Tool used:** ChatGPT
+* **Purpose:** To understand the client's requirements, plan the four-page website structure, and organise the client proposal in `plan.md`.
+* **How AI helped:** Helped identify key client requirements (searchable book catalogue, book details, gradual loading, customer wish form) and structure `plan.md` into goals, visitors, page content, inspiration, tone, and next steps.
+* **My work:** I reviewed the client brief, chose the four pages (Home, About, Catalogue, and Contact), wrote `plan.md`, and built the semantic HTML foundation across all pages.
 
-**Purpose:** To understand the client's requirements and plan the website structure.
+## E2 – CSS Styling, Colour Contrast & Responsive Layout
 
-**How AI helped:** ChatGPT helped identify the main requirements, including a searchable book catalogue, book information, gradual loading of books and a customer wish form.
-
-**My work:** I reviewed the client brief and decided on the four website pages: Home, About, Catalogue and Contact.
-
-## Exercise 2 – Website Proposal
-
-**Tool used:** ChatGPT
-
-**Purpose:** To prepare the client proposal in plan.md.
-
-**How AI helped:** ChatGPT helped organise the proposal into goals, visitors, page content, website inspiration, tone, client requirements and next steps.
-
-**My work:** I reviewed the proposal and used the client's requirements to prepare the website plan.
-
-## Further Exercises
-
-Additional AI exercises and assistance will be recorded here as the E1 project progresses.
+* **Tools used:** ChatGPT and GitHub Copilot
+* **How I used AI for assistance:** Checked CSS custom properties for light/dark mode (`prefers-color-scheme`), mobile-first Flexbox/Grid layout patterns, and `4.5:1` WCAG contrast guidelines.
+* **My work:** I authored `style.css`, tested responsive behaviour down to `320 px` without horizontal overflow, and verified keyboard focus indicators and colour contrast.
 
 ## E3 – JavaScript Interactivity, Forms, Storage, and Popover
 
@@ -41,15 +30,17 @@ Additional AI exercises and assistance will be recorded here as the E1 project p
   * Tested every interaction using keyboard only (`Tab`, `Enter`, `Space`, and `Esc` to close the popover).
   * Verified `localStorage` persistence after page reload, validation focus handling, `320 px` responsive layout without horizontal scrolling, and `4.5 : 1` contrast in both light and dark modes.
 
-## E4 – Course API Integration, Pagination, Sorting, and Error Handling
+## E4 – Course API Integration, Pagination, Sorting, Error Handling & Semantic Cleanup
 
 * **Tools used:** Google Gemini, ChatGPT, and GitHub Copilot
 * **How I used AI for assistance:**
   * Checked the structure of `fetch()` with `async`/`await`, `URL`, and `searchParams` to load book data for customer `10` (`Antikvariaatti Vanha Sivu`) and map numeric condition codes (`1`–`5`) to words from `/customer`.
   * Reviewed patterns for handling `429 Too Many Requests` with `Retry-After` backoff, `500` server errors (`res.ok`), empty search states, and missing/`null` book fields safely via `<template>` and `textContent`.
   * Verified how to implement cursor-based pagination (`next` / `&cursor=`) and server-side price sorting (`&sort=price`) requested in the client change request.
+  * Reviewed teacher feedback from E3 regarding heading order (`<h2>` inside `#shop-info` appearing before `<h1>`) and placing the `Shop Hours` popover trigger button inside `<nav>`.
   * Used Copilot for small syntax completions while integrating the API code into my existing `app.js` and `style.css`.
 * **What I implemented and verified myself:**
   * Updated `listing.html` with `<template>`, search and price-sort controls, an empty-state wish link, and a "Show more books" button, while keeping `<header>`, `<nav>`, and `<footer>` identical across all four HTML pages.
+  * Moved the `Shop Hours` popover button outside `<nav>` inside `<header>` and moved `<div id="shop-info" popover>` below `<footer>` across all four pages so `<h1>` is strictly the first heading in document order.
   * Tested the live catalogue against simulated API states (`slow`, `empty`, `429`, and `500`) in browser DevTools and confirmed no `mode` or `simulate` parameters remain in the final code.
   * Verified keyboard navigation, `aria-busy` / `role="status"` announcements, `320 px` responsive layout, and `4.5 : 1` colour contrast in both light and dark modes.
