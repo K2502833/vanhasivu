@@ -44,3 +44,16 @@
   * Moved the `Shop Hours` popover button outside `<nav>` inside `<header>` and moved `<div id="shop-info" popover>` below `<footer>` across all four pages so `<h1>` is strictly the first heading in document order.
   * Tested the live catalogue against simulated API states (`slow`, `empty`, `429`, and `500`) in browser DevTools and confirmed no `mode` or `simulate` parameters remain in the final code.
   * Verified keyboard navigation, `aria-busy` / `role="status"` announcements, `320 px` responsive layout, and `4.5 : 1` colour contrast in both light and dark modes.
+
+## E5 – React & TypeScript Catalogue App, HashRouter & Vanilla vs. React Comparison
+
+* **Tools used:** Google Gemini, ChatGPT, and GitHub Copilot
+* **How I used AI for assistance:**
+  * Checked how to structure a Vite + React + TypeScript application inside `app/` alongside the existing E1–E4 static HTML pages and configure a two-part GitHub Actions workflow (`deploy.yml`) to publish the built React app under `listing/`.
+  * Reviewed TypeScript interfaces (`Book`, `ItemsResponse`, `CustomerInfo`, `LoadStatus`), `CustomerContext` (`10`), and `useEffect` data fetching with `AbortController` and `429` retry handling.
+  * Verified `HashRouter` routing (`/`, `/item/:id`, and `*`) so browser reloads work cleanly on GitHub Pages without 404 errors, and checked controlled input state (`value` + `onChange`) across Loading, Error, Empty, and Data states.
+  * Used Copilot for small TypeScript and JSX syntax completions while building the components and CSS.
+* **What I implemented and verified myself:**
+  * Created `app/` with strict TypeScript types (`types.ts`, `config.ts`, `CustomerContext.tsx`, `api.ts`), reusable components (`Header.tsx`, `Footer.tsx`, `BookCard.tsx`), and routed pages (`CataloguePage.tsx`, `BookDetailPage.tsx`, `NotFoundPage.tsx`).
+  * Kept the semantic heading hierarchy (`<h1>` as the first heading in document order, `Shop Hours` popover trigger outside `<nav>`, and popover content after `<footer>`) and light/dark responsive styling (`320 px` and `4.5 : 1` contrast).
+  * Tested live deployment at `https://github.io`, verified browser reload on `#/item/:id`, ran Lighthouse audits on both the Vanilla and React pages, and documented the real measurements in `react.md`.

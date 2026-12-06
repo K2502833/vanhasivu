@@ -31,27 +31,16 @@ export default function Header() {
               <li>
                 <a href="../contact.html">Contact</a>
               </li>
-              <li>
-                <button
-                  type="button"
-                  className="hours-btn"
-                  popoverTarget="shop-hours-popover"
-                >
-                  Shop Hours
-                </button>
-              </li>
             </ul>
           </nav>
-        </div>
 
-        <div id="shop-hours-popover" popover="auto" className="hours-popover">
-          <h2>Shop Hours — Ähtäri</h2>
-          <ul>
-            <li>Mon–Fri: 10:00 – 17:30</li>
-            <li>Saturday: 10:00 – 14:00</li>
-            <li>Sunday: Closed</li>
-          </ul>
-          <p>Ostolantie 12, 63700 Ähtäri</p>
+          <button
+            type="button"
+            className="hours-btn"
+            popoverTarget="shop-hours-popover"
+          >
+            Shop Hours
+          </button>
         </div>
       </header>
     </>
