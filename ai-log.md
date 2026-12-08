@@ -57,3 +57,14 @@
   * Created `app/` with strict TypeScript types (`types.ts`, `config.ts`, `CustomerContext.tsx`, `api.ts`), reusable components (`Header.tsx`, `Footer.tsx`, `BookCard.tsx`), and routed pages (`CataloguePage.tsx`, `BookDetailPage.tsx`, `NotFoundPage.tsx`).
   * Kept the semantic heading hierarchy (`<h1>` as the first heading in document order, `Shop Hours` popover trigger outside `<nav>`, and popover content after `<footer>`) and light/dark responsive styling (`320 px` and `4.5 : 1` contrast).
   * Tested live deployment at `https://github.io`, verified browser reload on `#/item/:id`, ran Lighthouse audits on both the Vanilla and React pages, and documented the real measurements in `react.md`.
+
+## Live Task – Home Page Promo Campaign Banner
+
+* **Tools used:** Google Gemini, ChatGPT, and GitHub Copilot
+* **How I used AI for assistance:**
+  * Checked the structure of `fetch()` with `URLSearchParams` to load the active promo campaign for customer `10` from `/promo` and render `title` (when present) and exact `text` via `textContent`.
+  * Reviewed hiding the promo `code` behind a `<button>`, setting `data-revealed="true"` and removing the button on click, and storing reveal state per campaign `id` in `localStorage`.
+  * Verified graceful fallback when the `/promo` endpoint fails so `#promo` remains hidden without affecting the rest of `index.html`.
+* **What I implemented and verified myself:**
+  * Added `<section id="promo" hidden></section>` to `index.html`, styled `#promo` and `.promo-code` in `style.css`, and implemented `initPromo()` in `app.js`.
+  * Tested default campaign reveal, page reload persistence, `?simulate=new`, and `?simulate=500` locally in the browser while leaving `listing/` untouched.

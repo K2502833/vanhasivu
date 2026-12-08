@@ -382,3 +382,26 @@ input[aria-invalid="true"] {
 .pagination-wrap {
     margin-block: var(--space-md);
 }
+
+/* Home page promo campaign banner */
+#promo {
+  margin-block: 1.5rem;
+  padding: 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+#promo[hidden] {
+  display: none;
+}
+
+#promo .promo-code {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-family: monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: 1px dashed currentColor;
+  border-radius: 0.35rem;
+}

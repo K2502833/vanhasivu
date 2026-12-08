@@ -332,3 +332,75 @@ if (wishForm) {
     }
   });
 }
+
+// =========================================
+// 3. Home Page Promo Banner (Live Task)
+// =========================================
+const promoEl = document.getElementById("promo");
+
+if (promoEl) {
+  (async function initPromo() {
+    try {
+      const url = new URL(`${API_BASE}/promo`);
+      url.searchParams.set("customer", String(CUSTOMER_ID));
+      const sim = new URLSearchParams(window.location.search).get("simulate");
+      if (sim) url.searchParams.set("simulate", sim);
+
+      const res = await fetch(url.toString());
+      if (!res.ok) return;
+
+      const data = await res.json();
+      if (!data || !data.id || typeof data.text !== "string" || typeof data.code !== "string") {
+        return;
+      }
+
+      const id = String(data.id);
+      const storageKey = `vanhasivu_promo_revealed_${id}`;
+      promoEl.dataset.id = id;
+      promoEl.replaceChildren();
+
+      if (typeof data.title === "string" && data.title.trim() !== "") {
+        const heading = document.createElement("h2");
+        heading.textContent = data.title;
+        promoEl.appendChild(heading);
+      }
+
+      const textP = document.createElement("p");
+      textP.textContent = data.text;
+      promoEl.appendChild(textP);
+      const showCode = () => {
+        const codeP = document.createElement("p");
+        codeP.className = "promo-code";
+        codeP.textContent = data.code;
+        promoEl.appendChild(codeP);
+        promoEl.dataset.revealed = "true";
+      };
+
+      let alreadyRevealed = false;
+      try {
+        alreadyRevealed = localStorage.getItem(storageKey) === "true";
+      } catch {}
+
+      if (alreadyRevealed) {
+        showCode();
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cta";
+        btn.textContent = "Show promo code";
+        btn.addEventListener("click", () => {
+          btn.remove();
+          showCode();
+          try {
+            localStorage.setItem(storageKey, "true");
+          } catch {}
+        });
+        promoEl.appendChild(btn);
+      }
+
+      promoEl.hidden = false;
+    } catch {
+      promoEl.hidden = true;
+    }
+  })();
+}
