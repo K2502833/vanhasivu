@@ -1,61 +1,48 @@
 ﻿import { API_BASE, DEFAULT_CONDITIONS } from './config';
 import type { Book, CustomerInfo, ItemsResponse } from './types';
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export class ApiError extends Error {
+  status: number;
+  retryAfter: number | null;
+
+  constructor(status: number, wait: number | null) {
+    super(`HTTP ${status}`);
+    this.status = status;
+    this.retryAfter = wait;
+  }
 }
 
-async function fetchJsonWithRetry<T>(
-  url: string,
-  signal?: AbortSignal,
-  maxRetries = 3,
-): Promise<T> {
-  for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
-    const res = await fetch(url, { signal });
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal });
 
-    if (res.status === 429) {
-      if (attempt === maxRetries) {
-        throw new Error('The catalogue server is very busy right now. Please try again shortly.');
-      }
-      const retryHeader = Number(res.headers.get('Retry-After'));
-      const waitSeconds = Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : 3;
-      await sleep(waitSeconds * 1000);
-      continue;
-    }
-
-    if (!res.ok) {
-      throw new Error(`Could not load books (server responded with ${res.status}).`);
-    }
-
-    return (await res.json()) as T;
+  if (!res.ok) {
+    const rawWait = Number(res.headers.get('Retry-After'));
+    const wait = Number.isFinite(rawWait) && rawWait > 0 ? rawWait : null;
+    throw new ApiError(res.status, wait);
   }
 
-  throw new Error('Could not load books.');
+  return (await res.json()) as T;
 }
 
 export async function getConditionWords(
   customer: number,
   signal?: AbortSignal,
 ): Promise<Record<string, string>> {
-  try {
-    const url = new URL(`${API_BASE}/customer`);
-    url.searchParams.set('customer', String(customer));
-    const data = await fetchJsonWithRetry<CustomerInfo>(url.toString(), signal, 2);
-    if (data && data.conditions && typeof data.conditions === 'object') {
-      return data.conditions;
-    }
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw error;
+  const url = new URL(`${API_BASE}/customer`);
+  url.searchParams.set('customer', String(customer));
+  const data = await getJson<CustomerInfo>(url.toString(), signal);
+  if (data && data.conditions && typeof data.conditions === 'object') {
+    return data.conditions;
   }
   return DEFAULT_CONDITIONS;
 }
 
-export async function getBooks(
+export async function getBooksPage(
   customer: number,
   options: {
     q?: string;
     sort?: string;
-    cursor?: string | null;
+    cursor?: string;
     limit?: number;
     signal?: AbortSignal;
   } = {},
@@ -67,12 +54,28 @@ export async function getBooks(
   if (options.sort) url.searchParams.set('sort', options.sort);
   if (options.cursor) url.searchParams.set('cursor', options.cursor);
 
-  const data = await fetchJsonWithRetry<ItemsResponse | Book[]>(url.toString(), options.signal);
+  const data = await getJson<ItemsResponse | Book[]>(url.toString(), options.signal);
   const items = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : [];
   const total = !Array.isArray(data) && typeof data.total === 'number' ? data.total : items.length;
   const next = !Array.isArray(data) && data.next ? data.next : null;
 
   return { items, total, next };
+}
+
+export async function getAllBooks(
+  customer: number,
+  signal?: AbortSignal,
+): Promise<Book[]> {
+  const all: Book[] = [];
+  let cursor: string | undefined = undefined;
+
+  do {
+    const page = await getBooksPage(customer, { cursor, limit: 100, signal });
+    all.push(...page.items);
+    cursor = page.next ?? undefined;
+  } while (cursor);
+
+  return all;
 }
 
 export function formatCondition(
