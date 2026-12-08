@@ -1,4 +1,4 @@
-name: Deploy site
+﻿name: Deploy site
 on:
   push:
     branches: [main]
@@ -23,7 +23,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site/listing
-          cp index.html about.html contact.html style.css _site/
+          cp index.html about.html contact.html listing.html style.css app.js _site/
           cp -r images _site/
           cp -r app/dist/. _site/listing/
       - uses: actions/upload-pages-artifact@v3

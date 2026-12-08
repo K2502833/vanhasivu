@@ -1,4 +1,4 @@
-const API_BASE = "https://vectorsigma.org" + "/briefer/api/v1";
+﻿const API_BASE = "https://vectorsigma.org" + "/briefer/api/v1";
 const CUSTOMER_ID = 10;
 
 // =========================================
@@ -40,7 +40,7 @@ if (bookList && bookTemplate && resultsStatus) {
         }
         const retryHeader = Number(res.headers.get("Retry-After"));
         const waitSeconds = Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : 3;
-        resultsStatus.textContent = `Server is busy — waiting ${waitSeconds} seconds before retrying (attempt ${attempt} of ${maxRetries})…`;
+        resultsStatus.textContent = `Server is busy â€” waiting ${waitSeconds} seconds before retrying (attempt ${attempt} of ${maxRetries})â€¦`;
         await sleep(waitSeconds * 1000);
         continue;
       }
@@ -76,7 +76,7 @@ if (bookList && bookTemplate && resultsStatus) {
 
   function formatPrice(priceValue) {
     if (typeof priceValue === "number" && Number.isFinite(priceValue)) {
-      return `${priceValue.toFixed(2)} €`;
+      return `${priceValue.toFixed(2)} â‚¬`;
     }
     return "Price on request";
   }
@@ -93,7 +93,7 @@ if (bookList && bookTemplate && resultsStatus) {
     titleEl.textContent = `${titleText}${yearText}`;
 
     authorEl.textContent = book.author ? `Author: ${book.author}` : "Author: Unknown";
-    metaEl.textContent = `${formatCondition(book.condition)} · ${formatPrice(book.price)}`;
+    metaEl.textContent = `${formatCondition(book.condition)} Â· ${formatPrice(book.price)}`;
 
     if (Array.isArray(book.subjects) && book.subjects.length > 0) {
       subjectsEl.textContent = `Subjects: ${book.subjects.join(", ")}`;
@@ -130,9 +130,9 @@ if (bookList && bookTemplate && resultsStatus) {
       bookList.replaceChildren();
       loadedCount = 0;
       nextCursor = null;
-      resultsStatus.textContent = "Loading books from catalogue…";
+      resultsStatus.textContent = "Loading books from catalogueâ€¦";
     } else {
-      resultsStatus.textContent = "Loading more books…";
+      resultsStatus.textContent = "Loading more booksâ€¦";
     }
 
     const url = new URL(`${API_BASE}/items`);
@@ -152,7 +152,7 @@ if (bookList && bookTemplate && resultsStatus) {
       loadedCount += items.length;
 
       if (loadedCount === 0) {
-        resultsStatus.textContent = "Showing 0 of 0 books.";
+        resultsStatus.textContent = "No books found matching your search.";
         if (emptyState) emptyState.hidden = false;
       } else {
         resultsStatus.textContent = `Showing ${loadedCount} of ${totalCount} books`;
@@ -323,7 +323,7 @@ if (wishForm) {
 
     const cleanName = nameInput.value.trim();
     const cleanTitle = titleInput.value.trim();
-    formStatus.textContent = `Your book wish for "${cleanTitle}" is ready for ${cleanName}. (Demo only — not sent to a server.)`;
+    formStatus.textContent = `Your book wish for "${cleanTitle}" is ready for ${cleanName}. (Demo only â€” not sent to a server.)`;
 
     try {
       localStorage.removeItem(DRAFT_KEY);
@@ -404,3 +404,4 @@ if (promoEl) {
     }
   })();
 }
+
