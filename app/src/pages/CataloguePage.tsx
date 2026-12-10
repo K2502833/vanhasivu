@@ -1,9 +1,9 @@
-﻿import { use, useEffect, useState } from 'react';
-import { formatCondition, formatPrice, getBooks, getConditionWords } from '../api';
+﻿import { skipToken, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { use, useEffect, useState } from 'react';
+import { ApiError, formatCondition, formatPrice, getBooksPage, getConditionWords } from '../api';
 import BookCard from '../components/BookCard';
 import { DEFAULT_CONDITIONS } from '../config';
 import { CustomerContext } from '../CustomerContext';
-import type { Book, LoadStatus } from '../types';
 
 const STORAGE_KEY = 'vanhasivu_react_catalogue_state';
 
@@ -24,59 +24,35 @@ function readInitialFilters(): { q: string; sort: string } {
 export default function CataloguePage() {
   const customer = use(CustomerContext);
   const initial = readInitialFilters();
-
-  const [searchInput, setSearchInput] = useState<string>(initial.q);
-  const [appliedQuery, setAppliedQuery] = useState<string>(initial.q);
-  const [sort, setSort] = useState<string>(initial.sort);
-  const [conditions, setConditions] = useState<Record<string, string>>(DEFAULT_CONDITIONS);
-  const [books, setBooks] = useState<Book[]>([]);
-  const [total, setTotal] = useState<number>(0);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [status, setStatus] = useState<LoadStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<string>('');
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [searchInput, setSearchInput] = useState(initial.q);
+  const [appliedQuery, setAppliedQuery] = useState(initial.q);
+  const [sort, setSort] = useState(initial.sort);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ q: appliedQuery, sort }));
-    } catch {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ q: appliedQuery, sort })); } catch {}
   }, [appliedQuery, sort]);
 
-  useEffect(() => {
-    if (customer === null) return;
-    const ctrl = new AbortController();
-    getConditionWords(customer, ctrl.signal)
-      .then((map) => setConditions(map))
-      .catch((err: unknown) => {
-        if (err instanceof Error && err.name === 'AbortError') return;
-      });
-    return () => ctrl.abort();
-  }, [customer]);
+  const conditionsQuery = useQuery({
+    queryKey: ['customer', customer],
+    queryFn: customer !== null ? ({ signal }) => getConditionWords(customer, signal) : skipToken,
+  });
 
-  useEffect(() => {
-    if (customer === null) return;
-    const ctrl = new AbortController();
-    setStatus('loading');
-    setErrorMessage('');
+  const booksQuery = useInfiniteQuery({
+    queryKey: ['books', customer, 'list', { q: appliedQuery, sort }],
+    queryFn: customer !== null
+      ? ({ pageParam, signal }) => getBooksPage(customer, { q: appliedQuery, sort, cursor: pageParam, limit: 20, signal })
+      : skipToken,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
+  });
 
-    getBooks(customer, { q: appliedQuery, sort, limit: 20, signal: ctrl.signal })
-      .then((res) => {
-        setBooks(res.items);
-        setTotal(res.total);
-        setNextCursor(res.next);
-        setStatus('ready');
-      })
-      .catch((err: unknown) => {
-        if (err instanceof Error && err.name === 'AbortError') return;
-        setErrorMessage(err instanceof Error ? err.message : 'Could not load the book catalogue.');
-        setStatus('error');
-      });
+  const conditions = conditionsQuery.data ?? DEFAULT_CONDITIONS;
+  const books = booksQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const total = booksQuery.data?.pages[booksQuery.data.pages.length - 1]?.total ?? books.length;
+  const featuredBook = books[0] ?? null;
 
-    return () => ctrl.abort();
-  }, [customer, appliedQuery, sort]);
-
-  function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setAppliedQuery(searchInput.trim());
   }
 
@@ -86,43 +62,25 @@ export default function CataloguePage() {
     setSort('');
   }
 
-  async function handleShowMore() {
-    if (customer === null || !nextCursor || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const res = await getBooks(customer, { q: appliedQuery, sort, cursor: nextCursor, limit: 20 });
-      setBooks((prev) => [...prev, ...res.items]);
-      setTotal(res.total);
-      setNextCursor(res.next);
-    } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Could not load more books right now.');
-      setStatus('error');
-    } finally {
-      setLoadingMore(false);
+  function getErrorText(error: unknown): string {
+    if (error instanceof ApiError) {
+      return error.status === 429
+        ? 'The catalogue server is very busy right now (HTTP 429). Please try again shortly.'
+        : `Could not load the book catalogue (HTTP ${error.status}).`;
     }
+    return error instanceof Error ? error.message : 'Could not load the book catalogue.';
   }
-
-  const featuredBook = books.length > 0 ? books[0] : null;
 
   return (
     <section aria-labelledby="catalogue-heading">
       <h1 id="catalogue-heading">Book Catalogue</h1>
-      <p className="lead">
-        Browse second-hand books available at Antikvariaatti Vanha Sivu in Ähtäri.
-      </p>
+      <p className="lead">Browse second-hand books available at Antikvariaatti Vanha Sivu in Ähtäri.</p>
 
       <form className="controls-bar" onSubmit={handleSearchSubmit}>
         <div className="control-group">
           <label htmlFor="book-search">Search books</label>
-          <input
-            id="book-search"
-            type="search"
-            placeholder="Title, author, or subject…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
+          <input id="book-search" type="search" placeholder="Title, author, or subject…" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
         </div>
-
         <div className="control-group">
           <label htmlFor="sort-select">Sort by</label>
           <select id="sort-select" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -135,58 +93,47 @@ export default function CataloguePage() {
             <option value="year">Year (oldest first)</option>
           </select>
         </div>
-
         <div className="control-actions">
           <button type="submit" className="btn">Search</button>
-          {(appliedQuery !== '' || sort !== '') && (
-            <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear</button>
-          )}
+          {(appliedQuery !== '' || sort !== '') && <button type="button" className="btn btn-secondary" onClick={handleReset}>Clear</button>}
         </div>
       </form>
 
-      {status === 'loading' && (
-        <p className="status-box" role="status" aria-live="polite">Loading books from catalogue…</p>
+      {booksQuery.isPending && (
+        <p className="status-box" role="status" aria-live="polite">
+          Loading books from catalogue{booksQuery.failureCount > 0 ? ` — retrying (${booksQuery.failureCount}/3)…` : '…'}
+        </p>
       )}
 
-      {status === 'error' && (
+      {booksQuery.isError && (
         <div className="status-box is-error" role="alert">
-          <p>{errorMessage || 'Could not load the book catalogue.'}</p>
-          <button type="button" className="btn" onClick={() => setAppliedQuery((prev) => prev)}>Try again</button>
+          <p>{getErrorText(booksQuery.error)}</p>
+          <button type="button" className="btn" onClick={() => void booksQuery.refetch()}>Try again</button>
         </div>
       )}
 
-      {status === 'ready' && books.length === 0 && (
+      {booksQuery.isSuccess && books.length === 0 && (
         <div className="status-box is-empty" role="status">
           <p>No books matched your search{appliedQuery ? ` for “${appliedQuery}”` : ''}.</p>
-          {(appliedQuery !== '' || sort !== '') && (
-            <button type="button" className="btn" onClick={handleReset}>Reset search and filters</button>
-          )}
+          {(appliedQuery !== '' || sort !== '') && <button type="button" className="btn" onClick={handleReset}>Reset search and filters</button>}
         </div>
       )}
 
-      {status === 'ready' && books.length > 0 && (
+      {booksQuery.isSuccess && books.length > 0 && (
         <>
-          <p className="results-summary" role="status" aria-live="polite">
-            Showing {books.length} of {total} books
-          </p>
-
+          <p className="results-summary" role="status" aria-live="polite">Showing {books.length} of {total} books</p>
           {featuredBook && (
             <aside className="featured-banner" aria-label="Shelf highlight">
-              <strong>Shelf highlight:</strong> {featuredBook.title || 'Untitled book'} —{' '}
-              {formatCondition(featuredBook.condition, conditions)} · {formatPrice(featuredBook.price)}
+              <strong>Shelf highlight:</strong> {featuredBook.title || 'Untitled book'} — {formatCondition(featuredBook.condition, conditions)} · {formatPrice(featuredBook.price)}
             </aside>
           )}
-
           <div className="book-grid">
-            {books.map((book) => (
-              <BookCard key={String(book.id)} book={book} conditions={conditions} />
-            ))}
+            {books.map((book) => <BookCard key={String(book.id)} book={book} conditions={conditions} />)}
           </div>
-
-          {nextCursor && (
+          {booksQuery.hasNextPage && (
             <div className="pagination-row">
-              <button type="button" className="btn" onClick={handleShowMore} disabled={loadingMore}>
-                {loadingMore ? 'Loading more…' : 'Show more books'}
+              <button type="button" className="btn" onClick={() => void booksQuery.fetchNextPage()} disabled={booksQuery.isFetchingNextPage}>
+                {booksQuery.isFetchingNextPage ? 'Loading more…' : 'Show more books'}
               </button>
             </div>
           )}
