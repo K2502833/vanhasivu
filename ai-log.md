@@ -68,3 +68,15 @@
 * **What I implemented and verified myself:**
   * Added `<section id="promo" hidden></section>` to `index.html`, styled `#promo` and `.promo-code` in `style.css`, and implemented `initPromo()` in `app.js`.
   * Tested default campaign reveal, page reload persistence, `?simulate=new`, and `?simulate=500` locally in the browser while leaving `listing/` untouched.
+
+## E6 – TanStack Query Server-State Migration, Retry-After Caching & Peer Testing
+
+* **Tools used:** Google Gemini, ChatGPT, and GitHub Copilot
+* **How I used AI for assistance:**
+  * Checked how to replace manual `useEffect` fetch state with `@tanstack/react-query` (`useQuery`, `useInfiniteQuery`, `skipToken`, and `@tanstack/react-query-devtools`).
+  * Reviewed custom `ApiError` handling (`status` and `retryAfter`) with `QueryClient` `retry` (retrying only `429` and `5xx` up to 3 times) and `retryDelay` respecting `Retry-After` headers.
+  * Verified cache key sharing (`['customer', customer]`, `['books', customer, 'list', { q, sort }]`, and `['books', customer, 'all']`) with `staleTime: 60_000` so navigating from the catalogue to a book detail page and back serves from cache without duplicate network requests.
+* **What I implemented and verified myself:**
+  * Updated `api.ts`, `main.tsx`, `CataloguePage.tsx`, and `BookDetailPage.tsx` with strict TypeScript types (`tsc -b` passed with 0 errors).
+  * Tested Loading (`failureCount` retry status), Error (`refetch()` button), Empty, and Data states, as well as cached back-navigation in DevTools Network and React Query Devtools.
+  * Completed structured usability peer testing on assigned student sites and documented findings in `peer/`.
