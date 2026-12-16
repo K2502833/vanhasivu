@@ -1,7 +1,7 @@
 ﻿import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { use } from 'react';
 import { Link, useParams } from 'react-router';
-import { ApiError, formatCondition, formatPrice, getAllBooks, getConditionWords } from '../api';
+import { ApiError, formatCondition, formatPrice, getBookById, getConditionWords } from '../api';
 import { DEFAULT_CONDITIONS } from '../config';
 import { CustomerContext } from '../CustomerContext';
 import type { Book } from '../types';
@@ -24,31 +24,34 @@ export default function BookDetailPage() {
     queryFn: customer !== null ? ({ signal }) => getConditionWords(customer, signal) : skipToken,
   });
 
-  const allBooksQuery = useQuery({
-    queryKey: ['books', customer, 'all'],
-    queryFn: customer !== null && !cachedFromList ? ({ signal }) => getAllBooks(customer, signal) : skipToken,
+  const singleBookQuery = useQuery({
+    queryKey: ['books', customer, 'detail', id],
+    queryFn:
+      customer !== null && id && !cachedFromList
+        ? ({ signal }) => getBookById(customer, id, signal)
+        : skipToken,
   });
 
   const conditions = conditionsQuery.data ?? DEFAULT_CONDITIONS;
-  const book = cachedFromList ?? allBooksQuery.data?.find((item) => String(item.id) === id) ?? null;
+  const book = cachedFromList ?? singleBookQuery.data ?? null;
 
-  if (!cachedFromList && allBooksQuery.isPending) {
+  if (!cachedFromList && singleBookQuery.isPending) {
     return (
       <p className="status-box" role="status" aria-live="polite">
-        Loading book details{allBooksQuery.failureCount > 0 ? ` — retrying (${allBooksQuery.failureCount}/3)…` : '…'}
+        Loading book details{singleBookQuery.failureCount > 0 ? ` — retrying (${singleBookQuery.failureCount}/3)…` : '…'}
       </p>
     );
   }
 
-  if (!cachedFromList && allBooksQuery.isError) {
-    const err = allBooksQuery.error;
+  if (!cachedFromList && singleBookQuery.isError) {
+    const err = singleBookQuery.error;
     const msg = err instanceof ApiError
       ? `Could not load book details (HTTP ${err.status}).`
       : err instanceof Error ? err.message : 'Could not load book details.';
     return (
       <div className="status-box is-error" role="alert">
         <p>{msg}</p>
-        <p><button type="button" className="btn" onClick={() => void allBooksQuery.refetch()}>Try again</button></p>
+        <p><button type="button" className="btn" onClick={() => void singleBookQuery.refetch()}>Try again</button></p>
         <p><Link to="/">Back to Book Catalogue</Link></p>
       </div>
     );

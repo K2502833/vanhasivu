@@ -95,3 +95,30 @@ export function formatPrice(priceValue: number | null | undefined): string {
   }
   return 'Price on request';
 }
+
+export async function getBookById(
+  customer: number,
+  id: string,
+  signal?: AbortSignal,
+): Promise<Book | null> {
+  const url = new URL(`${API_BASE}/items/${encodeURIComponent(id)}`);
+  url.searchParams.set('customer', String(customer));
+  try {
+    const res = await fetch(url.toString(), { signal });
+    if (res.ok) {
+      const data = (await res.json()) as Book | { item?: Book };
+      if (data && typeof data === 'object' && 'item' in data && data.item) {
+        return data.item;
+      }
+      if (data && typeof data === 'object' && 'id' in data) {
+        return data as Book;
+      }
+    }
+    if (res.status === 404) return null;
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
+  }
+
+  const all = await getAllBooks(customer, signal);
+  return all.find((item) => String(item.id) === id) ?? null;
+}
