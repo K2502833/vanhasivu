@@ -405,3 +405,16 @@ input[aria-invalid="true"] {
   border: 1px dashed currentColor;
   border-radius: 0.35rem;
 }
+
+/* Compact mobile navigation layout (peer usability finding 4) */
+@media (max-width: 600px) {
+    header nav ul {
+        gap: 0.35rem 0.5rem;
+    }
+
+    header nav a,
+    header .nav-popover-btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.9rem;
+    }
+}
