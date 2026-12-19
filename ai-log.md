@@ -80,3 +80,14 @@
   * Updated `api.ts`, `main.tsx`, `CataloguePage.tsx`, and `BookDetailPage.tsx` with strict TypeScript types (`tsc -b` passed with 0 errors).
   * Tested Loading (`failureCount` retry status), Error (`refetch()` button), Empty, and Data states, as well as cached back-navigation in DevTools Network and React Query Devtools.
   * Completed structured usability peer testing on assigned student sites and documented findings in `peer/`.
+
+## Final Return (20.12.) – Peer Usability Fixes, Direct Item Route & Handover
+
+* **Tools used:** Google Gemini, ChatGPT, and GitHub Copilot
+* **How I used AI for assistance:**
+  * Asked for help troubleshooting why direct `#/item/:id` URLs timed out during sequential pagination and why `about.html`, `listing.html`, and `contact.html` had a header/footer character encoding mismatch.
+  * Used AI to review my ideas for organizing `handover.md` and structuring a single-item fetch fallback in TypeScript, while writing and testing the edits myself.
+* **What I implemented and verified myself:**
+  * Wrote and tested `getBookById()` in `app/src/api.ts` and updated `BookDetailPage.tsx` (`tsc -b && vite build` passed with 0 errors).
+  * Updated `contact.html` (opening hours next to address and upfront demo notice), `listing.html` (expanded sort options), `about.html` (consistent UTF-8 `Ähtäri` header/footer), and `style.css` (compact mobile navigation).
+  * Created `handover.md` documenting all peer-test fixes and remaining limitations, and verified the changes on desktop and mobile widths.
